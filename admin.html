@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Users — Admin Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #f4f1ec;
+      --surface:   #fdfcfa;
+      --surface2:  #f0ede7;
+      --border:    #e2ddd6;
+      --border2:   #ccc7be;
+      --text:      #1c1b18;
+      --sub:       #7c7870;
+      --accent:    #2d5a3d;
+      --accent-lt: #e8f0ea;
+      --red:       #b83232;
+      --red-lt:    #fdeaea;
+      --amber:     #c47a1c;
+      --radius:    12px;
+      --mono:      'DM Mono', monospace;
+      --sans:      'DM Sans', sans-serif;
+      --serif:     'DM Serif Display', serif;
+      --sidebar-w: 240px;
+      --topbar-h:  56px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      min-height: 100vh;
+    }
+
+    /* ── LAYOUT ── */
+    .shell { display: grid; grid-template-columns: var(--sidebar-w) 1fr; min-height: 100vh; }
+
+    /* ── SIDEBAR ── */
+    aside {
+      background: var(--text);
+      color: #e8e4dc;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .brand {
+      padding: 1.5rem 1.5rem 1.25rem;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .brand-name {
+      font-family: var(--serif);
+      font-size: 1.5rem;
+      font-style: italic;
+      color: #fff;
+      line-height: 1;
+      letter-spacing: -.3px;
+    }
+    .brand-tag {
+      font-family: var(--mono);
+      font-size: .6rem;
+      color: rgba(255,255,255,.35);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    nav {
+      padding: 1rem .75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1;
+    }
+
+    .nav-section {
+      font-family: var(--mono);
+      font-size: .55rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: rgba(255,255,255,.25);
+      padding: .75rem .75rem .3rem;
+      margin-top: .25rem;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: .6rem .75rem;
+      border-radius: 8px;
+      cursor: pointer;
+      color: rgba(255,255,255,.5);
+      font-size: .83rem;
+      font-weight: 500;
+      transition: all .15s;
+      position: relative;
+    }
+    .nav-item:hover { color: rgba(255,255,255,.8); background: rgba(255,255,255,.06); }
+    .nav-item.active {
+      background: rgba(255,255,255,.12);
+      color: #fff;
+    }
+    .nav-item.active::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 20%; bottom: 20%;
+      width: 3px;
+      background: var(--accent);
+      border-radius: 0 3px 3px 0;
+      filter: brightness(1.4);
+    }
+    .nav-icon { font-size: 1rem; width: 18px; text-align: center; flex-shrink: 0; }
+    .nav-badge {
+      margin-left: auto;
+      background: rgba(255,255,255,.12);
+      color: rgba(255,255,255,.6);
+      font-family: var(--mono);
+      font-size: .6rem;
+      padding: .15rem .45rem;
+      border-radius: 4px;
+    }
+    .nav-item.active .nav-badge { background: var(--accent); color: #fff; filter: brightness(1.3); }
+    .nav-soon { opacity: .3; cursor: default !important; pointer-events: none; }
+
+    .sidebar-footer {
+      padding: 1rem 1.25rem;
+      border-top: 1px solid rgba(255,255,255,.08);
+    }
+
+    .conn-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: .5rem .75rem;
+      background: rgba(255,255,255,.05);
+      border-radius: 8px;
+      margin-bottom: .75rem;
+    }
+    .conn-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--sub);
+      flex-shrink: 0;
+      transition: background .3s, box-shadow .3s;
+    }
+    .conn-dot.ok { background: #4caf78; box-shadow: 0 0 0 3px rgba(76,175,120,.2); }
+    .conn-dot.err { background: var(--red); }
+    .conn-label {
+      font-family: var(--mono);
+      font-size: .65rem;
+      color: rgba(255,255,255,.4);
+    }
+
+    .btn-logout {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: .6rem .75rem;
+      border-radius: 8px;
+      background: rgba(184,50,50,.15);
+      border: 1px solid rgba(184,50,50,.25);
+      color: #e88080;
+      font-family: var(--sans);
+      font-size: .82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .btn-logout:hover { background: rgba(184,50,50,.25); border-color: rgba(184,50,50,.4); color: #ef9090; }
+    .btn-logout svg { flex-shrink: 0; }
+
+    /* ── MAIN ── */
+    main { display: flex; flex-direction: column; min-height: 100vh; overflow: hidden; }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      height: var(--topbar-h);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .breadcrumb { display: flex; align-items: center; gap: 6px; }
+    .breadcrumb-item { font-size: .82rem; color: var(--sub); }
+    .breadcrumb-sep { color: var(--border2); font-size: .75rem; }
+    .breadcrumb-current { font-size: .82rem; font-weight: 600; color: var(--text); }
+
+    .topbar-actions { display: flex; align-items: center; gap: .6rem; }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: .35rem .75rem .35rem .45rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: .78rem;
+      font-weight: 500;
+      color: var(--sub);
+      margin-right: .25rem;
+    }
+    .user-pill-avatar {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: var(--text);
+      color: white;
+      font-size: .58rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: .5px;
+    }
+
+    .content { padding: 2rem; flex: 1; overflow-y: auto; }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 1.75rem;
+    }
+    .page-header-left {}
+    .page-header h1 {
+      font-family: var(--serif);
+      font-size: 1.75rem;
+      font-style: italic;
+      letter-spacing: -.3px;
+      line-height: 1.1;
+    }
+    .page-header p { font-size: .82rem; color: var(--sub); margin-top: 3px; }
+
+    /* ── STATS ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .stat-card:hover { border-color: var(--border2); box-shadow: 0 2px 12px rgba(0,0,0,.06); }
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--border);
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+    .stat-card.accent::after { background: var(--accent); }
+    .stat-card.amber-c::after { background: var(--amber); }
+    .stat-card.red-c::after { background: var(--red); }
+
+    .stat-label {
+      font-family: var(--mono);
+      font-size: .6rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--sub);
+      margin-bottom: .6rem;
+    }
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -1.5px;
+      line-height: 1;
+      color: var(--text);
+    }
+    .stat-value.sm { font-size: 1rem; letter-spacing: -.3px; font-weight: 600; }
+    .stat-sub { font-size: .72rem; color: var(--sub); margin-top: .4rem; }
+
+    /* ── TABLE CARD ── */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .table-card-header {
+      padding: .875rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap { position: relative; flex: 1; min-width: 180px; max-width: 300px; }
+    .search-wrap input {
+      width: 100%;
+      padding: .5rem .75rem .5rem 2rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      font-family: var(--sans);
+      font-size: .82rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color .15s;
+    }
+    .search-wrap input:focus { border-color: var(--border2); background: var(--surface); }
+    .search-ico {
+      position: absolute; left: .65rem; top: 50%;
+      transform: translateY(-50%);
+      color: var(--sub); font-size: .85rem;
+      pointer-events: none;
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: .4rem .75rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: .75rem;
+      color: var(--sub);
+      cursor: pointer;
+      transition: all .15s;
+      white-space: nowrap;
+    }
+    .filter-chip:hover { border-color: var(--border2); color: var(--text); }
+    .filter-chip.active { background: var(--text); border-color: var(--text); color: white; }
+
+    .row-count-badge {
+      margin-left: auto;
+      font-family: var(--mono);
+      font-size: .65rem;
+      color: var(--sub);
+      background: var(--bg);
+      padding: .25rem .6rem;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: .48rem 1rem;
+      border-radius: 8px;
+      font-family: var(--sans); font-size: .82rem; font-weight: 500;
+      cursor: pointer; border: none;
+      transition: all .15s; white-space: nowrap;
+    }
+    .btn-primary { background: var(--text); color: white; }
+    .btn-primary:hover { opacity: .85; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,.15); }
+    .btn-ghost { background: transparent; color: var(--sub); border: 1px solid var(--border); }
+    .btn-ghost:hover { border-color: var(--border2); color: var(--text); }
+    .btn-link {
+      background: none; border: none;
+      color: var(--sub); font-size: .78rem;
+      cursor: pointer; padding: .3rem .55rem;
+      border-radius: 6px; font-family: var(--sans);
+      transition: color .15s, background .15s;
+    }
+    .btn-link:hover { color: var(--text); background: var(--bg); }
+    .btn-link.danger:hover { color: var(--red); background: var(--red-lt); }
+    .btn:disabled { opacity: .4; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+    .btn-red { background: var(--red); color: white; }
+    .btn-red:hover { opacity: .88; }
+
+    /* ── TABLE ── */
+    .tbl-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { border-bottom: 1px solid var(--border); background: var(--bg); }
+    th {
+      padding: .6rem 1.25rem;
+      text-align: left;
+      font-family: var(--mono); font-size: .6rem;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--sub); font-weight: 400; white-space: nowrap;
+    }
+    th.sortable { cursor: pointer; user-select: none; }
+    th.sortable:hover { color: var(--text); }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--surface2); }
+    td { padding: .85rem 1.25rem; font-size: .83rem; vertical-align: middle; }
+    td.id-col {
+      font-family: var(--mono); font-size: .65rem; color: var(--sub);
+      max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    td.mono { font-family: var(--mono); font-size: .78rem; }
+    .null-val { color: var(--border2); font-style: italic; font-size: .75rem; }
+    .actions { display: flex; gap: .15rem; opacity: 0; transition: opacity .15s; }
+    tbody tr:hover .actions { opacity: 1; }
+
+    .user-cell { display: flex; align-items: center; gap: 9px; }
+    .avatar {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--surface2); color: var(--text);
+      border: 1px solid var(--border);
+      font-size: .7rem; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      letter-spacing: .5px;
+    }
+    .user-name { font-weight: 500; }
+    .user-sub { font-size: .72rem; color: var(--sub); }
+
+    /* ── STATUS BADGE ── */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: .2rem .55rem;
+      border-radius: 5px;
+      font-family: var(--mono);
+      font-size: .65rem;
+      font-weight: 500;
+    }
+    .badge-green { background: #e8f5ee; color: #2a6e44; }
+    .badge-gray  { background: var(--surface2); color: var(--sub); }
+
+    /* ── STATES ── */
+    .state-box { padding: 5rem 2rem; text-align: center; color: var(--sub); }
+    .state-box .ico { font-size: 2.5rem; margin-bottom: 1rem; opacity: .35; }
+    .state-box p { font-size: .85rem; line-height: 1.6; }
+    .spinner {
+      width: 22px; height: 22px;
+      border: 2px solid var(--border);
+      border-top-color: var(--text);
+      border-radius: 50%;
+      animation: spin .6s linear infinite;
+      margin: 0 auto 1rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── MODAL ── */
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(28,27,24,.45);
+      backdrop-filter: blur(2px);
+      z-index: 200;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity .2s;
+    }
+    .overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: min(500px, 94vw);
+      box-shadow: 0 32px 100px rgba(0,0,0,.12);
+      transform: translateY(16px) scale(.98);
+      transition: transform .25s cubic-bezier(.34,1.56,.64,1);
+    }
+    .overlay.open .modal { transform: translateY(0) scale(1); }
+    .modal-hd {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-hd h3 { font-size: .95rem; font-weight: 600; }
+    .modal-hd-sub { font-size: .75rem; color: var(--sub); margin-top: 2px; }
+    .modal-close {
+      background: var(--bg); border: 1px solid var(--border);
+      cursor: pointer; color: var(--sub);
+      font-size: .8rem; padding: .35rem .5rem;
+      border-radius: 6px; line-height: 1;
+    }
+    .modal-close:hover { color: var(--text); border-color: var(--border2); }
+    .modal-bd { padding: 1.5rem; display: grid; gap: 1rem; }
+    .modal-ft {
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: flex-end; gap: .5rem;
+      background: var(--bg);
+      border-radius: 0 0 16px 16px;
+    }
+    .field label {
+      display: block;
+      font-family: var(--mono); font-size: .62rem;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--sub); margin-bottom: .4rem;
+    }
+    .field input {
+      width: 100%;
+      padding: .65rem .9rem;
+      border: 1px solid var(--border); border-radius: 8px;
+      background: var(--bg);
+      font-family: var(--sans); font-size: .85rem; color: var(--text);
+      outline: none; transition: border-color .15s, background .15s;
+    }
+    .field input:focus { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 3px rgba(45,90,61,.08); }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .field-hint { font-size: .71rem; color: var(--sub); margin-top: .3rem; line-height: 1.4; }
+
+    /* ── CONFIRM ── */
+    .confirm-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 0;
+      width: min(380px, 92vw);
+      box-shadow: 0 32px 100px rgba(0,0,0,.12);
+      overflow: hidden;
+      transform: translateY(16px) scale(.98);
+      transition: transform .25s cubic-bezier(.34,1.56,.64,1);
+    }
+    .overlay.open .confirm-box { transform: translateY(0) scale(1); }
+    .confirm-danger-bar {
+      height: 4px;
+      background: linear-gradient(90deg, var(--red), #e06060);
+    }
+    .confirm-inner { padding: 1.75rem; text-align: center; }
+    .confirm-icon { font-size: 2rem; margin-bottom: .75rem; }
+    .confirm-box h3 { font-size: 1rem; margin-bottom: .5rem; font-weight: 600; }
+    .confirm-box p { font-size: .82rem; color: var(--sub); margin-bottom: 1.5rem; line-height: 1.6; }
+    .confirm-actions { display: flex; gap: .6rem; justify-content: center; }
+
+    /* ── TOAST ── */
+    .toast-wrap {
+      position: fixed; bottom: 1.5rem; right: 1.5rem;
+      z-index: 400; display: flex; flex-direction: column; gap: .5rem;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--text); color: white;
+      border-radius: 10px; padding: .75rem 1rem;
+      font-size: .82rem; display: flex; align-items: center; gap: .65rem;
+      min-width: 240px;
+      animation: toastIn .25s cubic-bezier(.34,1.56,.64,1);
+      box-shadow: 0 8px 32px rgba(0,0,0,.2);
+      pointer-events: all;
+      border: 1px solid rgba(255,255,255,.1);
+    }
+    .toast.ok  { background: var(--accent); }
+    .toast.err { background: var(--red); }
+    .toast-ico { font-size: 1rem; flex-shrink: 0; }
+    .toast-msg { flex: 1; line-height: 1.3; }
+    @keyframes toastIn  { from { opacity:0; transform:translateY(10px) scale(.95); } to { opacity:1; transform:translateY(0) scale(1); } }
+    @keyframes toastOut { to   { opacity:0; transform:translateX(20px); } }
+
+    /* ── LOGOUT CONFIRM ── */
+    .logout-confirm-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      width: min(340px, 92vw);
+      text-align: center;
+      box-shadow: 0 32px 100px rgba(0,0,0,.12);
+      transform: translateY(16px) scale(.98);
+      transition: transform .25s cubic-bezier(.34,1.56,.64,1);
+    }
+    .overlay.open .logout-confirm-box { transform: translateY(0) scale(1); }
+    .logout-confirm-box h3 { font-family: var(--serif); font-style: italic; font-size: 1.3rem; margin-bottom: .5rem; }
+    .logout-confirm-box p { font-size: .82rem; color: var(--sub); margin-bottom: 1.5rem; line-height: 1.5; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .stats-row { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 768px) {
+      .shell { grid-template-columns: 1fr; }
+      aside  { display: none; }
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .content { padding: 1.25rem; }
+      .page-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+    }
+    @media (max-width: 480px) {
+      .stats-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ── SIDEBAR ── -->
+  <aside>
+    <div class="brand">
+      <div class="brand-name">Admin</div>
+      <div class="brand-tag">Supabase CRUD</div>
+    </div>
+
+    <nav>
+      <div class="nav-section">Menu Utama</div>
+      <div class="nav-item active">
+        <span class="nav-icon">◉</span>
+        Users
+        <span class="nav-badge" id="nav-badge-users">—</span>
+      </div>
+      <div class="nav-item nav-soon">
+        <span class="nav-icon">◈</span>
+        Analytics
+        <span class="nav-badge">Soon</span>
+      </div>
+      <div class="nav-item nav-soon">
+        <span class="nav-icon">◇</span>
+        Roles
+        <span class="nav-badge">Soon</span>
+      </div>
+
+      <div class="nav-section">Sistem</div>
+      <div class="nav-item nav-soon">
+        <span class="nav-icon">⚙</span>
+        Settings
+      </div>
+      <div class="nav-item nav-soon">
+        <span class="nav-icon">🔑</span>
+        API Keys
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="conn-status">
+        <span class="conn-dot" id="sb-dot"></span>
+        <span class="conn-label" id="sb-label">Connecting…</span>
+      </div>
+      <button class="btn-logout" onclick="openLogout()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        Keluar
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main>
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="breadcrumb">
+          <span class="breadcrumb-item">Admin Panel</span>
+          <span class="breadcrumb-sep">›</span>
+          <span class="breadcrumb-current">Users</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="user-pill">
+          <div class="user-pill-avatar">AD</div>
+          Administrator
+        </div>
+        <button class="btn btn-ghost" id="refresh-btn" onclick="loadData()" disabled>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+          </svg>
+          Refresh
+        </button>
+        <button class="btn btn-primary" id="add-btn" onclick="openAdd()" disabled>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          Tambah User
+        </button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1>Manajemen Users</h1>
+          <p>Kelola seluruh data pengguna dari tabel <code style="font-family:var(--mono);font-size:.78rem;background:var(--surface2);padding:.1rem .35rem;border-radius:4px;">users</code></p>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card accent">
+          <div class="stat-label">Total Users</div>
+          <div class="stat-value" id="s-total">—</div>
+          <div class="stat-sub">Semua pengguna terdaftar</div>
+        </div>
+        <div class="stat-card amber-c">
+          <div class="stat-label">User Terbaru</div>
+          <div class="stat-value sm" id="s-latest">—</div>
+          <div class="stat-sub">Ditambahkan terakhir</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Database</div>
+          <div class="stat-value sm" style="font-family:var(--mono)">Supabase</div>
+          <div class="stat-sub">PostgreSQL v15</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Tabel</div>
+          <div class="stat-value sm" style="font-family:var(--mono)" id="s-table">—</div>
+          <div class="stat-sub">Active table</div>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-card-header">
+          <div class="search-wrap">
+            <span class="search-ico">⌕</span>
+            <input id="search-input" type="text" placeholder="Cari username, email, nama…" oninput="filterRows()" disabled/>
+          </div>
+          <span class="filter-chip" id="chip-all" onclick="setFilter('all')" style="cursor:pointer">Semua</span>
+          <span class="filter-chip" id="chip-recent" onclick="setFilter('recent')" style="cursor:pointer">7 hari terakhir</span>
+          <span class="row-count-badge" id="row-count">— baris</span>
+        </div>
+        <div class="tbl-scroll">
+          <div id="tbl"></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- MODAL ADD / EDIT -->
+<div class="overlay" id="m-overlay">
+  <div class="modal">
+    <div class="modal-hd">
+      <div>
+        <h3 id="m-title">Tambah User</h3>
+        <div class="modal-hd-sub" id="m-sub">Isi form di bawah untuk menambahkan user baru</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-bd">
+      <div class="field-row">
+        <div class="field">
+          <label>Username *</label>
+          <input id="f-username" type="text" placeholder="johndoe"/>
+        </div>
+        <div class="field">
+          <label>Nama Lengkap</label>
+          <input id="f-fullname" type="text" placeholder="John Doe"/>
+        </div>
+      </div>
+      <div class="field">
+        <label>Email *</label>
+        <input id="f-email" type="email" placeholder="john@example.com"/>
+      </div>
+      <div class="field" id="pw-wrap">
+        <label>Password *</label>
+        <input id="f-password" type="password" placeholder="Min. 8 karakter"/>
+        <div class="field-hint">⚠ Simpan sebagai hash di produksi — jangan simpan plaintext.</div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" onclick="closeModal()">Batal</button>
+      <button class="btn btn-primary" id="save-btn" onclick="saveRecord()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE -->
+<div class="overlay" id="c-overlay">
+  <div class="confirm-box">
+    <div class="confirm-danger-bar"></div>
+    <div class="confirm-inner">
+      <div class="confirm-icon">🗑</div>
+      <h3>Hapus user ini?</h3>
+      <p id="c-msg">Tindakan ini permanen dan tidak dapat dibatalkan.</p>
+      <div class="confirm-actions">
+        <button class="btn btn-ghost" onclick="closeConfirm()">Batal</button>
+        <button class="btn btn-red" id="c-ok">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOGOUT CONFIRM -->
+<div class="overlay" id="l-overlay">
+  <div class="logout-confirm-box">
+    <h3>Keluar dari panel?</h3>
+    <p>Sesi Anda akan diakhiri. Anda perlu login kembali untuk mengakses panel admin.</p>
+    <div class="confirm-actions">
+      <button class="btn btn-ghost" onclick="closeLogout()">Batal</button>
+      <button class="btn btn-primary" onclick="doLogout()">Ya, Keluar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+//  ⚙  KONFIGURASI
+// ════════════════════════════════════════════════════════════
+const SUPABASE_URL = 'https://roitgrjiaymuyxpnmbyd.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvaXRncmppYXltdXl4cG5tYnlkIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3NTAzODg2OCwiZXhwIjoyMDkwNjE0ODY4fQ.NoQeR6yQMF0WINY_4HsSxL21kw1b5gKxB5HXQfllBPI';
+const TABLE = 'testis';
+// ════════════════════════════════════════════════════════════
+
+let allRows = [], editId = null, pendId = null, activeFilter = 'all';
+
+// ── INIT ───────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('s-table').textContent = TABLE;
+  const ready = SUPABASE_URL && !SUPABASE_URL.includes('XXXX') && !SUPABASE_KEY.includes('XXXX');
+  if (ready) { init(); }
+  else {
+    setConn(false, 'Not configured');
+    showState('⚙', 'Isi <code>SUPABASE_URL</code> &amp; <code>SUPABASE_KEY</code> di dalam file, lalu refresh halaman.');
+  }
+});
+
+async function init() {
+  showLoading();
+  try {
+    await loadData();
+    setConn(true, 'Connected');
+    enableUI();
+  } catch(e) {
+    setConn(false, 'Error');
+    showState('⚠', `Gagal terhubung: ${e.message}`);
+  }
+}
+
+// ── API ────────────────────────────────────────────────────
+async function api(path, opts = {}) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    ...opts,
+    headers: {
+      'apikey':        SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`,
+      'Content-Type':  'application/json',
+      'Prefer':        'return=representation',
+      ...(opts.headers || {})
+    }
+  });
+  const text = await res.text();
+  let data; try { data = JSON.parse(text); } catch { data = text; }
+  if (!res.ok) throw new Error(data?.message || data?.error || `HTTP ${res.status}`);
+  return data;
+}
+
+// ── LOAD ───────────────────────────────────────────────────
+async function loadData() {
+  showLoading();
+  const data = await api(`${TABLE}?select=*&order=created_at.desc&limit=500`);
+  allRows = Array.isArray(data) ? data : [];
+  applyFilter();
+  updateStats();
+}
+
+// ── FILTER ─────────────────────────────────────────────────
+function setFilter(f) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  document.getElementById('chip-' + f)?.classList.add('active');
+  applyFilter();
+}
+
+function applyFilter() {
+  let rows = [...allRows];
+  const q = document.getElementById('search-input')?.value?.toLowerCase() || '';
+  if (q) {
+    rows = rows.filter(r =>
+      ['username','email','fullname'].some(k => String(r[k]||'').toLowerCase().includes(q))
+    );
+  }
+  if (activeFilter === 'recent') {
+    const cutoff = new Date(Date.now() - 7 * 86400000);
+    rows = rows.filter(r => r.created_at && new Date(r.created_at) >= cutoff);
+  }
+  renderTable(rows);
+}
+
+function filterRows() { applyFilter(); }
+
+// ── RENDER ─────────────────────────────────────────────────
+function renderTable(rows) {
+  document.getElementById('row-count').textContent = `${rows.length} baris`;
+  document.getElementById('nav-badge-users').textContent = allRows.length;
+
+  if (!rows.length) {
+    document.getElementById('tbl').innerHTML = `<div class="state-box"><div class="ico">📭</div><p>Belum ada data yang cocok.</p></div>`;
+    return;
+  }
+
+  let html = `<table>
+    <thead><tr>
+      <th>ID</th>
+      <th>User</th>
+      <th>Email</th>
+      <th>Dibuat</th>
+      <th>Login Terakhir</th>
+      <th></th>
+    </tr></thead>
+    <tbody>`;
+
+  rows.forEach(r => {
+    const ini = (r.username||'?').slice(0,2).toUpperCase();
+    const isRecent = r.created_at && (Date.now() - new Date(r.created_at)) < 7 * 86400000;
+    // Escape untuk mencegah XSS dan masalah sintaks
+    const safeId = String(r.id || '').replace(/'/g, "\\'");
+    const safeUsername = (r.username||'').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+
+    html += `<tr>
+      <td class="id-col" title="${r.id||''}">${r.id||'—'}</td>
+      <td>
+        <div class="user-cell">
+          <div class="avatar">${ini}</div>
+          <div>
+            <div class="user-name">${r.username||''}</div>
+            ${r.fullname ? `<div class="user-sub">${r.fullname}</div>` : ''}
+          </div>
+        </div>
+      </td>
+      <td class="mono">${r.email||'<span class="null-val">—</span>'}</td>
+      <td class="mono">${fmtDate(r.created_at)}${isRecent ? ' <span class="badge badge-green">Baru</span>' : ''}</td>
+      <td class="mono">${r.last_login ? fmtDate(r.last_login) : '<span class="null-val">—</span>'}</td>
+      <td>
+        <div class="actions">
+          <button class="btn-link" onclick="openEdit('${safeId}')">Edit</button>
+          <button class="btn-link danger" onclick="confirmDel('${safeId}', '${safeUsername}')">Hapus</button>
+        </div>
+      </td>
+    </tr>`;
+  });
+
+  html += `</tbody></table>`;
+  document.getElementById('tbl').innerHTML = html;
+}
+
+function updateStats() {
+  document.getElementById('s-total').textContent  = allRows.length;
+  document.getElementById('s-latest').textContent = allRows[0]?.username || '—';
+}
+
+// ── MODALS ─────────────────────────────────────────────────
+function openAdd() {
+  editId = null;
+  document.getElementById('m-title').textContent = 'Tambah User';
+  document.getElementById('m-sub').textContent = 'Isi form di bawah untuk menambahkan user baru';
+  ['f-username','f-fullname','f-email','f-password'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  document.getElementById('pw-wrap').style.display = '';
+  document.getElementById('m-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('f-username').focus(), 100);
+}
+
+function openEdit(id) {
+  if (!id || id === 'null' || id === 'undefined') {
+    toast('ID user tidak valid', 'err');
+    return;
+  }
+  const r = allRows.find(x => String(x.id) === String(id));
+  if (!r) { toast('User tidak ditemukan', 'err'); return; }
+  editId = r.id;
+  document.getElementById('m-title').textContent = 'Edit User';
+  document.getElementById('m-sub').textContent = `Mengedit: ${r.username || r.id}`;
+  document.getElementById('f-username').value = r.username || '';
+  document.getElementById('f-fullname').value = r.fullname || '';
+  document.getElementById('f-email').value    = r.email    || '';
+  document.getElementById('pw-wrap').style.display = 'none';
+  document.getElementById('m-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('f-username').focus(), 100);
+}
+
+function closeModal() {
+  document.getElementById('m-overlay').classList.remove('open');
+  editId = null;
+}
+
+// ── SAVE ───────────────────────────────────────────────────
+async function saveRecord() {
+  const username = document.getElementById('f-username').value.trim();
+  const email    = document.getElementById('f-email').value.trim();
+  const fullname = document.getElementById('f-fullname').value.trim();
+  const password = document.getElementById('f-password').value;
+
+  if (!username) { toast('Username wajib diisi.', 'err'); return; }
+  if (!email)    { toast('Email wajib diisi.', 'err'); return; }
+  if (!editId && !password) { toast('Password wajib diisi.', 'err'); return; }
+  if (!editId && password.length < 8) { toast('Password min. 8 karakter.', 'err'); return; }
+
+  const btn = document.getElementById('save-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span style="font-size:.8rem">⏳</span> Menyimpan…';
+
+  try {
+    if (editId) {
+      await api(`${TABLE}?id=eq.${encodeURIComponent(editId)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ username, email, fullname: fullname || null })
+      });
+      toast('Data berhasil diperbarui ✓', 'ok');
+    } else {
+      await api(TABLE, {
+        method: 'POST',
+        body: JSON.stringify({ username, email, fullname: fullname || null, password })
+      });
+      toast('User berhasil ditambahkan ✓', 'ok');
+    }
+    closeModal();
+    await loadData();
+  } catch(e) {
+    toast(e.message, 'err');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Simpan';
+  }
+}
+
+// ── DELETE ─────────────────────────────────────────────────
+function confirmDel(id, name) {
+  // FIX: validasi ID sebelum lanjut
+  if (!id || id === 'null' || id === 'undefined') {
+    toast('ID user tidak valid — tidak dapat menghapus.', 'err');
+    return;
+  }
+  pendId = id;
+  const displayName = name || id;
+  document.getElementById('c-msg').textContent = `User "${displayName}" akan dihapus secara permanen dan tidak dapat dipulihkan.`;
+  document.getElementById('c-overlay').classList.add('open');
+  document.getElementById('c-ok').onclick = doDelete;
+}
+
+function closeConfirm() {
+  document.getElementById('c-overlay').classList.remove('open');
+  pendId = null;
+}
+
+async function doDelete() {
+  // FIX: double-check ID sebelum request
+  if (!pendId || pendId === 'null' || pendId === 'undefined') {
+    toast('ID tidak valid — batal menghapus.', 'err');
+    closeConfirm();
+    return;
+  }
+  const idToDelete = pendId;
+  closeConfirm();
+  try {
+    await api(`${TABLE}?id=eq.${encodeURIComponent(idToDelete)}`, { method: 'DELETE' });
+    toast('User berhasil dihapus', 'ok');
+    await loadData();
+  } catch(e) {
+    toast(e.message, 'err');
+  }
+}
+
+// ── LOGOUT ─────────────────────────────────────────────────
+function openLogout() {
+  document.getElementById('l-overlay').classList.add('open');
+}
+function closeLogout() {
+  document.getElementById('l-overlay').classList.remove('open');
+}
+function doLogout() {
+  toast('Sesi diakhiri. Sampai jumpa!', 'ok');
+  setTimeout(() => {
+    // Dalam implementasi nyata: hapus token/session dan redirect ke login
+    window.location.href = 'index.html';
+    closeLogout();
+    toast('Redirect ke halaman login……', 'ok');
+  }, 800);
+}
+
+// ── HELPERS ────────────────────────────────────────────────
+function showLoading() {
+  document.getElementById('tbl').innerHTML = `<div class="state-box"><div class="spinner"></div><p>Memuat data…</p></div>`;
+}
+function showState(ico, msg) {
+  document.getElementById('tbl').innerHTML = `<div class="state-box"><div class="ico">${ico}</div><p>${msg}</p></div>`;
+}
+function enableUI() {
+  ['refresh-btn','add-btn','search-input'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = false;
+  });
+  setFilter('all');
+}
+function setConn(ok, label) {
+  const dot = document.getElementById('sb-dot');
+  dot.className = 'conn-dot' + (ok ? ' ok' : ' err');
+  document.getElementById('sb-label').textContent = label;
+}
+function fmtDate(d) {
+  if (!d) return '—';
+  const dt = new Date(d);
+  if (isNaN(dt)) return '—';
+  return dt.toLocaleDateString('id-ID', { day:'2-digit', month:'short', year:'numeric' })
+    + ' ' + dt.toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' });
+}
+function toast(msg, type = 'ok') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span class="toast-ico">${type==='ok' ? '✓' : '✕'}</span><span class="toast-msg">${msg}</span>`;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(() => {
+    el.style.animation = 'toastOut .2s forwards';
+    setTimeout(() => el.remove(), 220);
+  }, 3500);
+}
+
+// ── OVERLAY CLOSE ON BACKDROP ──────────────────────────────
+['m-overlay', 'c-overlay', 'l-overlay'].forEach(id => {
+  document.getElementById(id).addEventListener('click', e => {
+    if (e.target === e.currentTarget) {
+      if (id === 'm-overlay') closeModal();
+      else if (id === 'c-overlay') closeConfirm();
+      else if (id === 'l-overlay') closeLogout();
+    }
+  });
+});
+
+// ── KEYBOARD SHORTCUTS ─────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeModal(); closeConfirm(); closeLogout();
+  }
+  if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+    e.preventDefault();
+    document.getElementById('search-input')?.focus();
+  }
+});
+</script>
+</body>
+</html>
